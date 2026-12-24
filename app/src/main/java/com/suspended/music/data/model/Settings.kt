@@ -24,16 +24,10 @@ data class LibraryConfig(
     val showDownloadsFolder: Boolean = true
 )
 
-data class NotificationConfig(
-    val showAlbumArt: Boolean = true,
-    val compactControls: Boolean = false
-)
-
 data class AppSettings(
     val theme: ThemeConfig = ThemeConfig(),
     val playback: PlaybackConfig = PlaybackConfig(),
     val library: LibraryConfig = LibraryConfig(),
-    val notification: NotificationConfig = NotificationConfig(),
     val checkUpdatesOnStartup: Boolean = true,
     val lastUpdateCheckTime: Long = 0
 )

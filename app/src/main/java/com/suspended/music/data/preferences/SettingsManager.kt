@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.suspended.music.data.model.AppSettings
 import com.suspended.music.data.model.LibraryConfig
-import com.suspended.music.data.model.NotificationConfig
 import com.suspended.music.data.model.PlaybackConfig
 import com.suspended.music.data.model.ThemeConfig
 import kotlinx.coroutines.CoroutineScope
@@ -53,8 +52,6 @@ class SettingsManager(private val prefs: SharedPreferences) {
         const val LIST_DENSITY = "library_list_density"
         const val MIN_DURATION = "min_track_duration"
         const val SHOW_DOWNLOADS = "show_downloads_folder"
-        const val NOTIF_ALBUM_ART = "notification_album_art"
-        const val NOTIF_COMPACT = "notification_compact"
         const val CHECK_UPDATES = "check_updates"
         const val LAST_UPDATE_CHECK = "last_update_check"
         const val RECENT_SEARCHES = "recent_searches"
@@ -77,8 +74,6 @@ class SettingsManager(private val prefs: SharedPreferences) {
         const val LIST_DENSITY = "NORMAL"
         const val MIN_DURATION = 0
         const val SHOW_DOWNLOADS = true
-        const val NOTIF_ALBUM_ART = true
-        const val NOTIF_COMPACT = false
         const val CHECK_UPDATES = true
         const val LAST_UPDATE_CHECK = 0L
     }
@@ -185,18 +180,6 @@ class SettingsManager(private val prefs: SharedPreferences) {
         updateLibrary { it.copy(showDownloadsFolder = enabled) }
     }
 
-    // ── Notification ─────────────────────────────────────────────────────
-
-    fun setShowAlbumArt(enabled: Boolean) {
-        prefs.edit { putBoolean(Keys.NOTIF_ALBUM_ART, enabled) }
-        updateNotification { it.copy(showAlbumArt = enabled) }
-    }
-
-    fun setCompactControls(enabled: Boolean) {
-        prefs.edit { putBoolean(Keys.NOTIF_COMPACT, enabled) }
-        updateNotification { it.copy(compactControls = enabled) }
-    }
-
     // ── Updates ──────────────────────────────────────────────────────────
 
     fun setCheckUpdatesOnStartup(enabled: Boolean) {
@@ -253,9 +236,6 @@ class SettingsManager(private val prefs: SharedPreferences) {
     private fun updateLibrary(transform: (LibraryConfig) -> LibraryConfig) =
         _settingsFlow.update { it.copy(library = transform(it.library)) }
 
-    private fun updateNotification(transform: (NotificationConfig) -> NotificationConfig) =
-        _settingsFlow.update { it.copy(notification = transform(it.notification)) }
-
     /** Hydrates the flow from disk. Runs once, at construction. */
     private fun loadSettings(): AppSettings = AppSettings(
         theme = ThemeConfig(
@@ -287,10 +267,6 @@ class SettingsManager(private val prefs: SharedPreferences) {
                 ?: Defaults.LIST_DENSITY,
             minTrackDuration = prefs.getInt(Keys.MIN_DURATION, Defaults.MIN_DURATION),
             showDownloadsFolder = prefs.getBoolean(Keys.SHOW_DOWNLOADS, Defaults.SHOW_DOWNLOADS)
-        ),
-        notification = NotificationConfig(
-            showAlbumArt = prefs.getBoolean(Keys.NOTIF_ALBUM_ART, Defaults.NOTIF_ALBUM_ART),
-            compactControls = prefs.getBoolean(Keys.NOTIF_COMPACT, Defaults.NOTIF_COMPACT)
         ),
         checkUpdatesOnStartup = prefs.getBoolean(Keys.CHECK_UPDATES, Defaults.CHECK_UPDATES),
         lastUpdateCheckTime = prefs.getLong(Keys.LAST_UPDATE_CHECK, Defaults.LAST_UPDATE_CHECK)
