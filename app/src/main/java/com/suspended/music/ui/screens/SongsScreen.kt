@@ -1,5 +1,7 @@
 package com.suspended.music.ui.screens
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,10 +10,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -51,6 +59,7 @@ import com.suspended.music.ui.components.AlphabetIndex
 import com.suspended.music.ui.components.EmptyState
 import com.suspended.music.ui.components.LibrarySectionHeader
 import com.suspended.music.ui.components.PlaylistPickerDialog
+import com.suspended.music.ui.components.SongCard
 import com.suspended.music.ui.components.SongInfoDialog
 import com.suspended.music.ui.components.SongItem
 import com.suspended.music.ui.components.SongOptionsSheet
@@ -75,6 +84,9 @@ fun SongsScreen(
     val sortOption by viewModel.sortOption.collectAsStateWithLifecycle()
     val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
+    val libraryConfig = appSettings.library
+    val isGrid = libraryConfig.layoutMode == "GRID"
     val adaptiveInfo = rememberAdaptiveLayoutInfo()
 
     val currentSongId = currentSong?.id
@@ -135,6 +147,45 @@ fun SongsScreen(
                 actions = {
                     IconButton(onClick = onNavigateToSearch) {
                         Icon(imageVector = Icons.Filled.Search, contentDescription = "Search")
+                    }
+
+                    IconButton(
+                        onClick = {
+                            viewModel.setLibraryLayoutMode(if (isGrid) "LIST" else "GRID")
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (isGrid) Icons.AutoMirrored.Filled.List else Icons.Filled.GridView,
+                            contentDescription = if (isGrid) "Switch to list view" else "Switch to grid view"
+                        )
+                    }
+
+                    if (isGrid) {
+                        IconButton(
+                            onClick = {
+                                val next = if (libraryConfig.gridSize >= 4) 2 else libraryConfig.gridSize + 1
+                                viewModel.setLibraryGridSize(next)
+                            }
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .border(
+                                        width = 1.5.dp,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
+                                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = libraryConfig.gridSize.toString(),
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontWeight = FontWeight.ExtraBold
+                                    ),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                     }
 
                     Box {
@@ -201,6 +252,40 @@ fun SongsScreen(
                         }
                     }
                 )
+            }
+        } else if (isGrid) {
+            LazyVerticalGrid(
+                columns = if (adaptiveInfo.isTwoPane) {
+                    GridCells.Adaptive(minSize = 160.dp)
+                } else {
+                    GridCells.Fixed(libraryConfig.gridSize)
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 8.dp,
+                    bottom = 100.dp
+                ),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                itemsIndexed(
+                    items = songsListState.sortedSongs,
+                    key = { _, song -> song.id }
+                ) { index, song ->
+                    SongCard(
+                        song = song,
+                        isPlaying = currentSongId == song.id,
+                        onClick = {
+                            viewModel.playSongs(songsListState.sortedSongs, index)
+                            onNavigateToNowPlaying()
+                        },
+                        onMoreClick = { onMoreClick(song) }
+                    )
+                }
             }
         } else {
             val showAlphabetIndex = songsListState.letters.size > 1

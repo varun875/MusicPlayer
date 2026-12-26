@@ -3,7 +3,7 @@ package com.suspended.music.data.model
 data class ThemeConfig(
     val isDarkMode: Boolean? = null, // null = follow system
     val primaryColor: String = "FA243C",
-    val secondaryColor: String = "FC3C44",
+    val secondaryColor: String = "0A84FF",
     val tertiaryColor: String = "FF9F0A",
     val useAmoledBlack: Boolean = false,
     val useDynamicColors: Boolean = false

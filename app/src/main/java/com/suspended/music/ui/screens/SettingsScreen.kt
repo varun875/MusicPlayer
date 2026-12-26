@@ -7,7 +7,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -90,14 +88,11 @@ import kotlin.math.abs
 
 // Top-level constant allocated once
 private val COLOR_OPTIONS = listOf(
-    Triple("FA243C", "Apple Red", Color(0xFFFA243C)),
-    Triple("FC3C44", "Pink", Color(0xFFFC3C44)),
+    Triple("FA243C", "Red", Color(0xFFFA243C)),
     Triple("FF9F0A", "Orange", Color(0xFFFF9F0A)),
     Triple("30D158", "Green", Color(0xFF30D158)),
     Triple("0A84FF", "Blue", Color(0xFF0A84FF)),
-    Triple("BF5AF2", "Purple", Color(0xFFBF5AF2)),
-    Triple("FF375F", "Magenta", Color(0xFFFF375F)),
-    Triple("FFD600", "Gold", Color(0xFFFFD600))
+    Triple("BF5AF2", "Purple", Color(0xFFBF5AF2))
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -223,17 +218,17 @@ fun SettingsScreen(
 
             item {
                 SettingCard {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                         Text(
                             "Theme Colors",
                             style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.padding(bottom = 4.dp)
+                            modifier = Modifier.padding(bottom = 2.dp)
                         )
                         Text(
                             "Customize app accent colors",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 16.dp)
+                            modifier = Modifier.padding(bottom = 10.dp)
                         )
                         ThemeColorPicker(
                             title = "Primary",
@@ -241,7 +236,7 @@ fun SettingsScreen(
                             onColorChange = { viewModel.setPrimaryColor(it) }
                         )
                         HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 12.dp),
+                            modifier = Modifier.padding(vertical = 8.dp),
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                         )
                         ThemeColorPicker(
@@ -250,7 +245,7 @@ fun SettingsScreen(
                             onColorChange = { viewModel.setSecondaryColor(it) }
                         )
                         HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 12.dp),
+                            modifier = Modifier.padding(vertical = 8.dp),
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                         )
                         ThemeColorPicker(
@@ -1007,39 +1002,35 @@ private fun ThemeColorPicker(
     currentColor: String,
     onColorChange: (String) -> Unit
 ) {
-    val swatchScrollState = rememberScrollState()
-
     Column {
         Text(
             title,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(swatchScrollState),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             COLOR_OPTIONS.forEach { (hexColor, name, parsedColor) ->
                 val isSelected = currentColor.equals(hexColor, ignoreCase = true)
 
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(32.dp)
                         .clip(CircleShape)
                         .background(parsedColor)
                         .then(
                             if (isSelected) Modifier.border(
-                                width = 3.dp,
+                                width = 2.dp,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 shape = CircleShape
                             ) else Modifier
                         )
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(bounded = false, radius = 20.dp),
+                            indication = ripple(bounded = false, radius = 16.dp),
                             onClick = { onColorChange(hexColor) }
                         ),
                     contentAlignment = Alignment.Center
@@ -1049,7 +1040,7 @@ private fun ThemeColorPicker(
                             Icons.Filled.CheckCircle,
                             contentDescription = "Selected: $name",
                             tint = Color.White,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                     }
                 }

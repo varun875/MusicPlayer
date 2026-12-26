@@ -285,11 +285,12 @@ fun AlbumCard(
 fun SongCard(
     song: Song,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isPlaying: Boolean = false,
+    onMoreClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    
-    // Memoize image request to prevent recreation
+
     val imageRequest = remember(song.albumArtUri) {
         ImageRequest.Builder(context)
             .data(song.albumArtUri)
@@ -297,7 +298,7 @@ fun SongCard(
             .size(200)
             .build()
     }
-    
+
     Card(
         modifier = modifier
             .clickable(onClick = onClick),
@@ -321,14 +322,13 @@ fun SongCard(
                         .clip(CardShape),
                     contentScale = ContentScale.Crop
                 )
-                
-                // Duration badge
+
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(8.dp)
+                        .padding(6.dp)
                         .background(
-                            Color.Black.copy(alpha = 0.6f), 
+                            Color.Black.copy(alpha = 0.6f),
                             RoundedCornerShape(4.dp)
                         )
                         .padding(horizontal = 4.dp, vertical = 2.dp)
@@ -339,20 +339,42 @@ fun SongCard(
                         color = Color.White
                     )
                 }
+
+                if (onMoreClick != null) {
+                    IconButton(
+                        onClick = onMoreClick,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(2.dp)
+                            .size(32.dp)
+                            .background(
+                                Color.Black.copy(alpha = 0.45f),
+                                CircleShape
+                            )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = "More options",
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
             }
-            
+
             Column(
-                modifier = Modifier.padding(12.dp)
+                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
             ) {
                 Text(
                     text = song.title,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
+                    color = if (isPlaying) MaterialTheme.colorScheme.primary
+                           else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                    fontWeight = FontWeight.SemiBold
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = song.artist,
                     style = MaterialTheme.typography.bodySmall,
