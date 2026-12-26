@@ -850,11 +850,6 @@ class MainViewModel @Inject constructor(
     fun setMinTrackDuration(seconds: Int) = settingsManager.setMinTrackDuration(seconds)
     fun setShowDownloadsFolder(enabled: Boolean) = settingsManager.setShowDownloadsFolder(enabled)
 
-    // ── Notification settings ──────────────────────────────────────────
-
-    fun setShowAlbumArt(enabled: Boolean) = settingsManager.setShowAlbumArt(enabled)
-    fun setCompactControls(enabled: Boolean) = settingsManager.setCompactControls(enabled)
-
     // ── Library layout settings ────────────────────────────────────────
 
     fun setLibraryLayoutMode(mode: String) = settingsManager.setLibraryLayoutMode(mode)

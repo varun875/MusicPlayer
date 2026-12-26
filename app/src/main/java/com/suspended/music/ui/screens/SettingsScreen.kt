@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Speed
@@ -667,32 +666,7 @@ fun SettingsScreen(
             }
 
             // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            // SECTION 4 — NOTIFICATIONS
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            item {
-                SectionHeader(icon = Icons.Filled.Notifications, title = "Notifications")
-            }
-
-            item {
-                SettingCard {
-                    SettingToggleRow(
-                        title = "Album Art in Notification",
-                        subtitle = "Display album artwork in the playback notification",
-                        checked = settings.notification.showAlbumArt,
-                        onCheckedChange = { viewModel.setShowAlbumArt(it) }
-                    )
-                    SettingDivider()
-                    SettingToggleRow(
-                        title = "Compact Controls",
-                        subtitle = "Show smaller notification with fewer buttons",
-                        checked = settings.notification.compactControls,
-                        onCheckedChange = { viewModel.setCompactControls(it) }
-                    )
-                }
-            }
-
-            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            // SECTION 5 — ABOUT
+            // SECTION 4 — ABOUT
             // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
             item {
                 SectionHeader(icon = Icons.Filled.Info, title = "About")
